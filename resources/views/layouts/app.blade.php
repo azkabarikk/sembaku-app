@@ -5,116 +5,142 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') - SembaKu</title>
+    <script>
+        try {
+            const storedTheme = localStorage.getItem('sembaku.theme');
+            if (storedTheme === 'dark' || (!storedTheme && matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.dataset.theme = 'dark';
+            }
+        } catch {}
+    </script>
     @vite(['resources/sass/app.scss', 'resources/js/app.js'])
 </head>
-<body class="bg-light">
-    <div class="app-layout">
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark app-sidebar">
-            <div class="container-fluid flex-column align-items-stretch p-3">
-                <a class="navbar-brand" href="{{ url('/') }}">SembaKu</a>
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#mainNavigation"
-                    aria-controls="mainNavigation"
-                    aria-expanded="false"
-                    aria-label="Buka navigasi"
-                >
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+<body class="md3" @if ($errors->any()) data-md3-validation-failed @endif>
+    <x-ui.button href="#konten-utama" class="md3-skip-link">Lewati navigasi</x-ui.button>
 
-                <div class="collapse navbar-collapse" id="mainNavigation">
-                    <ul class="navbar-nav w-100">
-                        @can('administrasi')
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('barang.*') ? 'active' : '' }}" href="{{ route('barang.index') }}">Barang</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('satuan.*') ? 'active' : '' }}" href="{{ route('satuan.index') }}">Satuan</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('vendor.*') ? 'active' : '' }}" href="{{ route('vendor.index') }}">Vendor</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('role.*') ? 'active' : '' }}" href="{{ route('role.index') }}">Role</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('user.*') ? 'active' : '' }}" href="{{ route('user.index') }}">User</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('margin-penjualan.*') ? 'active' : '' }}" href="{{ route('margin-penjualan.index') }}">Margin Penjualan</a>
-                            </li>
-                        @endcan
-                        <li class="sidebar-divider" aria-hidden="true"></li>
-                        @can('pengadaan.baca')
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('pengadaan.*') ? 'active' : '' }}" href="{{ route('pengadaan.index') }}">Pengadaan</a>
-                            </li>
-                        @endcan
-                        @can('penerimaan.baca')
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('penerimaan.*') ? 'active' : '' }}" href="{{ route('penerimaan.index') }}">Penerimaan</a>
-                            </li>
-                        @endcan
-                        @can('administrasi')
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('penjualan.*') ? 'active' : '' }}" href="{{ route('penjualan.index') }}">Penjualan</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('retur.*') ? 'active' : '' }}" href="{{ route('retur.index') }}">Retur</a>
-                            </li>
-                        @endcan
-                        @can('kartu-stok.baca')
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('kartu-stok.*') ? 'active' : '' }}" href="{{ route('kartu-stok.index') }}">Kartu Stok</a>
-                            </li>
-                        @endcan
-                        @can('stok-barang.baca')
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('stok-barang.*') ? 'active' : '' }}" href="{{ route('stok-barang.index') }}">Stok Barang</a>
-                            </li>
-                        @endcan
-                        @auth
-                            <li class="nav-item">
-                                <span class="nav-link d-flex align-items-center gap-2">
-                                    <svg class="flex-shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
-                                        <circle cx="12" cy="12" r="10"></circle>
-                                        <circle cx="12" cy="9" r="3"></circle>
-                                        <path d="M5.5 19a7 7 0 0 1 13 0"></path>
-                                    </svg>
-                                    <span class="text-break">
-                                        {{ auth()->user()->username }}
-                                        <small class="d-block">{{ auth()->user()->nama_role }}</small>
-                                    </span>
-                                </span>
-                            </li>
-                            <li class="nav-item">
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="nav-link">Keluar</button>
-                                </form>
-                            </li>
-                        @else
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{ route('login') }}">Masuk</a>
-                            </li>
-                        @endauth
-                    </ul>
-                </div>
-            </div>
-        </nav>
+    <x-ui.app-topbar class="md3-app-bar">
+        <x-slot:leading>
+            @auth
+                <x-ui.icon-button label="Navigasi utama" icon="menu" class="md3-app-bar__menu"
+                    aria-controls="mobileNavigation" aria-expanded="false" aria-haspopup="dialog" data-md3-drawer-trigger hidden />
+            @endauth
+            <a class="md3-app-brand md3-action md3-type-title-large" href="{{ url('/') }}">
+                <span class="md3-app-brand__mark"><x-ui.icon name="shopping-basket" /></span>
+                SembaKu
+            </a>
+        </x-slot:leading>
+        <x-slot:actions>
+            <x-ui.icon-button label="Aktifkan tema gelap" data-md3-theme hidden>
+                <x-ui.icon name="moon" data-theme-icon="light" />
+                <x-ui.icon name="sun" data-theme-icon="dark" hidden />
+            </x-ui.icon-button>
+            @auth
+                <x-ui.user-profile :username="auth()->user()->username" :role="auth()->user()->nama_role" />
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <x-ui.button variant="text" type="submit" icon-name="logout" class="md3-app-logout" title="Keluar" aria-label="Keluar">
+                        <span>Keluar</span>
+                    </x-ui.button>
+                </form>
+            @elseif (! request()->routeIs('login'))
+                <x-ui.button variant="tonal" :href="route('login')" icon-name="login">Masuk</x-ui.button>
+            @endauth
+        </x-slot:actions>
+    </x-ui.app-topbar>
 
-        <main class="app-main flex-grow-1 px-3 px-lg-4 py-4">
-            <div class="container-fluid p-0">
-                <div class="mb-4">
-                    <h1 class="h3 mb-1">@yield('heading')</h1>
-                    <p class="text-muted mb-0">@yield('description')</p>
-                </div>
+    <div @class(['md3-app-frame', 'md3-app-frame--guest' => auth()->guest(), 'md3-app-frame--login' => request()->routeIs('login')])>
+        @auth
+            <x-ui.app-sidebar id="mainNavigation" :internal-toggle="false" data-md3-drawer-sidebar>
+                <x-ui.navigation-item icon="home" :href="url('/')" :active="request()->is('/')">Beranda</x-ui.navigation-item>
+                <x-ui.divider class="md3-sidebar__divider" />
+                @can('administrasi')
+                    <div class="md3-sidebar__group-label md3-type-label-medium">Master</div>
+                    <x-ui.navigation-item icon="package" :href="route('barang.index')" :active="request()->routeIs('barang.*')">Barang</x-ui.navigation-item>
+                    <x-ui.navigation-item icon="scale" :href="route('satuan.index')" :active="request()->routeIs('satuan.*')">Satuan</x-ui.navigation-item>
+                    <x-ui.navigation-item icon="store" :href="route('vendor.index')" :active="request()->routeIs('vendor.*')">Vendor</x-ui.navigation-item>
+                    <x-ui.navigation-item icon="shield" :href="route('role.index')" :active="request()->routeIs('role.*')">Role</x-ui.navigation-item>
+                    <x-ui.navigation-item icon="person" :href="route('user.index')" :active="request()->routeIs('user.*')">User</x-ui.navigation-item>
+                    <x-ui.navigation-item icon="percent" :href="route('margin-penjualan.index')" :active="request()->routeIs('margin-penjualan.*')">Margin Penjualan</x-ui.navigation-item>
+                    <x-ui.divider class="md3-sidebar__divider" />
+                @endcan
+
+                @canany(['pengadaan.baca', 'penerimaan.baca', 'penjualan.kelola', 'retur.baca', 'kartu-stok.baca', 'stok-barang.baca'])
+                    <div class="md3-sidebar__group-label md3-type-label-medium">Transaksi dan stok</div>
+                @endcanany
+                @can('pengadaan.baca')
+                    <x-ui.navigation-item icon="shopping-cart" :href="route('pengadaan.index')" :active="request()->routeIs('pengadaan.*')">Pengadaan</x-ui.navigation-item>
+                @endcan
+                @can('penerimaan.baca')
+                    <x-ui.navigation-item icon="package-check" :href="route('penerimaan.index')" :active="request()->routeIs('penerimaan.*')">Penerimaan</x-ui.navigation-item>
+                @endcan
+                @can('penjualan.kelola')
+                    <x-ui.navigation-item icon="receipt" :href="route('penjualan.index')" :active="request()->routeIs('penjualan.*')">Penjualan</x-ui.navigation-item>
+                @endcan
+                @can('retur.baca')
+                    <x-ui.navigation-item icon="rotate-left" :href="route('retur.index')" :active="request()->routeIs('retur.*')">Retur</x-ui.navigation-item>
+                @endcan
+                @can('kartu-stok.baca')
+                    <x-ui.navigation-item icon="clipboard-list" :href="route('kartu-stok.index')" :active="request()->routeIs('kartu-stok.*')">Kartu Stok</x-ui.navigation-item>
+                @endcan
+                @can('stok-barang.baca')
+                    <x-ui.navigation-item icon="warehouse" :href="route('stok-barang.index')" :active="request()->routeIs('stok-barang.*')">Stok Barang</x-ui.navigation-item>
+                @endcan
+
+            </x-ui.app-sidebar>
+        @endauth
+
+        <div class="md3-app-content">
+            <x-ui.page-container class="md3-stack" id="konten-utama" tabindex="-1">
+                @hasSection('page-header')
+                    @yield('page-header')
+                @elseif (! request()->routeIs('login'))
+                    <x-ui.page-header
+                        :icon="match (request()->segment(1)) {
+                            'barang' => 'package',
+                            'satuan' => 'scale',
+                            'vendor' => 'store',
+                            'role' => 'shield',
+                            'user' => 'person',
+                            'margin-penjualan' => 'percent',
+                            'pengadaan' => 'shopping-cart',
+                            'penerimaan' => 'package-check',
+                            'penjualan' => 'receipt',
+                            'retur' => 'rotate-left',
+                            'kartu-stok' => 'clipboard-list',
+                            'stok-barang' => 'warehouse',
+                            default => 'home',
+                        }"
+                        :title="html_entity_decode($__env->yieldContent('heading'), ENT_QUOTES | ENT_HTML5, 'UTF-8')"
+                        :subtitle="html_entity_decode($__env->yieldContent('description'), ENT_QUOTES | ENT_HTML5, 'UTF-8')"
+                    >
+                        @hasSection('page-actions')
+                            <x-slot:actions>@yield('page-actions')</x-slot:actions>
+                        @endif
+                    </x-ui.page-header>
+                @endif
 
                 @yield('content')
-            </div>
-        </main>
+            </x-ui.page-container>
+        </div>
     </div>
+    @auth
+        <dialog id="mobileNavigation" class="md3-dialog md3-drawer" aria-labelledby="mobileNavigationTitle" data-md3-dialog>
+            <div class="md3-drawer__content">
+                <header class="md3-drawer__header">
+                    <h2 id="mobileNavigationTitle" class="md3-type-title-large">Navigasi utama</h2>
+                    <x-ui.icon-button label="Tutup navigasi" icon="close" data-md3-dialog-close />
+                </header>
+                <div data-md3-drawer-content></div>
+            </div>
+        </dialog>
+        <x-ui.dialog id="confirmRecordAction" title="Konfirmasi tindakan" aria-describedby="confirmRecordMessage">
+            <p id="confirmRecordMessage" data-md3-confirm-message></p>
+            <x-slot:actions>
+                <x-ui.button variant="text" data-md3-dialog-close autofocus>Batal</x-ui.button>
+                <x-ui.button variant="outlined" class="md3-action--error" data-md3-confirm-submit>Konfirmasi</x-ui.button>
+            </x-slot:actions>
+        </x-ui.dialog>
+    @endauth
+    @stack('scripts')
 </body>
 </html>

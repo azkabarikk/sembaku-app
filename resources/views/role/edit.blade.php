@@ -5,29 +5,16 @@
 @section('description', 'Perbarui nama role.')
 
 @section('content')
-    <form method="POST" action="{{ route('role.update', $role->idrole) }}">
+    <form class="md3-form md3-form--standard" method="POST" action="{{ route('role.update', $role->idrole) }}">
         @csrf
         @method('PUT')
 
-        <div class="mb-3">
-            <label class="form-label" for="nama_role">Nama Role</label>
-            <input
-                class="form-control @error('nama_role') is-invalid @enderror"
-                id="nama_role"
-                name="nama_role"
-                type="text"
-                maxlength="100"
-                value="{{ old('nama_role', $role->nama_role) }}"
-                required
-            >
-            @error('nama_role')
-                <div class="invalid-feedback">{{ $message }}</div>
-            @enderror
-        </div>
+        <x-ui.form-section title="Identitas role" icon="shield">
+            <div class="md3-form-grid">
+                <x-ui.text-field label="Nama Role" id="nama_role" name="nama_role" type="text" placeholder="Contoh: Petugas Gudang" maxlength="100" :value="$role->nama_role" required />
+            </div>
+        </x-ui.form-section>
 
-        <div class="d-flex gap-2">
-            <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
-            <a class="btn btn-secondary" href="{{ route('role.index') }}">Batal</a>
-        </div>
+        <x-ui.form-actions :cancel="route('role.index')" submit="Simpan Perubahan" />
     </form>
 @endsection

@@ -1,17 +1,17 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\BarangController;
-use App\Http\Controllers\KartuStokController;
-use App\Http\Controllers\MarginPenjualanController;
-use App\Http\Controllers\PenerimaanController;
-use App\Http\Controllers\PengadaanController;
-use App\Http\Controllers\PenjualanController;
-use App\Http\Controllers\ReturController;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\SatuanController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\VendorController;
+use App\Http\Controllers\Master\BarangController;
+use App\Http\Controllers\Master\MarginPenjualanController;
+use App\Http\Controllers\Master\RoleController;
+use App\Http\Controllers\Master\SatuanController;
+use App\Http\Controllers\Master\UserController;
+use App\Http\Controllers\Master\VendorController;
+use App\Http\Controllers\Transaksi\KartuStokController;
+use App\Http\Controllers\Transaksi\Penerimaan\PenerimaanController;
+use App\Http\Controllers\Transaksi\Pengadaan\PengadaanController;
+use App\Http\Controllers\Transaksi\PenjualanController;
+use App\Http\Controllers\Transaksi\ReturController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -88,11 +88,6 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('can:penerimaan.baca')
         ->name('penerimaan.show');
 
-    Route::post('/penerimaan/{id}/konfirmasi', [PenerimaanController::class, 'confirm'])
-        ->whereNumber('id')
-        ->middleware('can:penerimaan.konfirmasi')
-        ->name('penerimaan.confirm');
-
     Route::get('/kartu-stok', [KartuStokController::class, 'index'])
         ->middleware('can:kartu-stok.baca')
         ->name('kartu-stok.index');
@@ -100,15 +95,46 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/stok-barang', [KartuStokController::class, 'ringkasan'])
         ->middleware('can:stok-barang.baca')
         ->name('stok-barang.index');
+
+    Route::get('/penjualan', [PenjualanController::class, 'index'])
+        ->middleware('can:penjualan.kelola')
+        ->block(60, 15)
+        ->name('penjualan.index');
+
+    Route::post('/penjualan', [PenjualanController::class, 'store'])
+        ->middleware('can:penjualan.kelola')
+        ->block(60, 15)
+        ->name('penjualan.store');
+
+    Route::get('/retur', [ReturController::class, 'index'])
+        ->middleware('can:retur.baca')
+        ->name('retur.index');
+
+    Route::get('/retur/sumber', [ReturController::class, 'sumber'])
+        ->middleware('can:retur.baca')
+        ->name('retur.sumber');
+
+    Route::get('/retur/sumber/{id}', [ReturController::class, 'rincianSumber'])
+        ->whereNumber('id')
+        ->middleware('can:retur.baca')
+        ->name('retur.sumber.show');
+
+    Route::get('/retur/create/{id}', [ReturController::class, 'create'])
+        ->whereNumber('id')
+        ->middleware('can:retur.buat')
+        ->name('retur.create');
+
+    Route::get('/retur/{id}', [ReturController::class, 'show'])
+        ->whereNumber('id')
+        ->middleware('can:retur.baca')
+        ->name('retur.show');
+
+    Route::post('/retur', [ReturController::class, 'store'])
+        ->middleware('can:retur.buat')
+        ->name('retur.store');
 });
 
 Route::middleware(['auth', 'can:administrasi'])->group(function (): void {
-    Route::get('/penjualan', [PenjualanController::class, 'index'])
-        ->name('penjualan.index');
-
-    Route::get('/retur', [ReturController::class, 'index'])
-        ->name('retur.index');
-
     Route::get('/barang', [BarangController::class, 'index'])
         ->name('barang.index');
 

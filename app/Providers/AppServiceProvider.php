@@ -30,9 +30,11 @@ class AppServiceProvider extends ServiceProvider
             'pengadaan.kelola' => ['Admin', 'Staf Pengadaan', 'Supervisor'],
             'penerimaan.baca' => ['Admin', 'Petugas Gudang', 'Staf Pengadaan', 'Supervisor'],
             'penerimaan.draf' => ['Admin', 'Petugas Gudang', 'Supervisor'],
-            'penerimaan.konfirmasi' => ['Admin', 'Supervisor'],
+            'penjualan.kelola' => ['Admin', 'Kasir'],
             'kartu-stok.baca' => ['Admin', 'Petugas Gudang', 'Staf Pengadaan', 'Supervisor'],
             'stok-barang.baca' => ['Admin', 'Kasir', 'Petugas Gudang', 'Staf Pengadaan', 'Supervisor'],
+            'retur.baca' => ['Admin', 'Supervisor', 'Petugas Gudang', 'Staf Pengadaan'],
+            'retur.buat' => ['Admin', 'Supervisor', 'Petugas Gudang'],
         ];
 
         foreach ($akses as $izin => $role) {
