@@ -52,13 +52,6 @@ class PenjualanService
                         $baris['idbarang'],
                     ]
                 );
-
-                DB::insert(
-                    'INSERT INTO kartu_stok
-                        (jenis_transaksi, masuk, keluar, idtransaksi, idbarang)
-                     VALUES (?, 0, ?, ?, ?)',
-                    ['J', $baris['jumlah'], $idPenjualan, $baris['idbarang']]
-                );
             }
 
             return [

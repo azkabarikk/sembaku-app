@@ -3,10 +3,8 @@
 namespace Tests\Feature;
 
 use Illuminate\Database\Connection;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use RuntimeException;
 use Tests\TestCase;
 
 class PenjualanTest extends TestCase
@@ -154,9 +152,10 @@ class PenjualanTest extends TestCase
         $input = $this->pembayaran();
         $gagal = false;
         DB::connection()->beforeExecuting(function (string $sql, array $bindings, Connection $connection) use (&$gagal): void {
-            if (str_starts_with($sql, 'INSERT INTO kartu_stok') && $bindings[0] === 'J') {
+            if (str_starts_with($sql, 'INSERT INTO detail_penjualan')) {
                 $gagal = true;
-                throw new QueryException($connection->getName(), $sql, $bindings, new RuntimeException('Simulasi gagal mencatat mutasi'));
+                // Habiskan saldo setelah validasi kasir agar trigger menolak mutasi penjualan
+                $connection->insert('INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, idtransaksi, idbarang) VALUES (?, 0, 3, ?, ?)', ['R', 1, $this->barang]);
             }
         });
         $this->postJson(route('penjualan.store'), $input)->assertServerError();

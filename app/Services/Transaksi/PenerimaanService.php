@@ -110,10 +110,6 @@ class PenerimaanService
             }
 
             $this->simpanDetail($id, $idBarang, $baris);
-            DB::insert(
-                'INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, idtransaksi, idbarang) VALUES (?, ?, 0, ?, ?)',
-                ['M', $baris['jumlah'], $id, $idBarang]
-            );
             DB::update('UPDATE barang SET harga = ? WHERE idbarang = ?', [$baris['harga_satuan'], $idBarang]);
         }
 

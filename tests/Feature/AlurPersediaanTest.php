@@ -208,8 +208,10 @@ class AlurPersediaanTest extends TestCase
 
         DB::insert(
             'INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, idtransaksi, idbarang) VALUES (?, ?, ?, ?, ?)',
-            ['B', 0, 2, $id, $this->barang]
+            ['B', 2, 0, $id, $this->barang]
         );
+        // Menyiapkan saldo lama yang sudah negatif sebelum validasi mutasi diterapkan
+        DB::update('UPDATE kartu_stok SET masuk = 0, keluar = 2, stock = -2 WHERE idkartu_stok = ?', [(int) DB::getPdo()->lastInsertId()]);
 
         $this->put(route('penerimaan.update', $id), ['jumlah_terima' => [$this->barang => 1]])->assertSessionHasErrors('penerimaan');
         $this->assertSame('D', $this->statusPenerimaan($id));
@@ -358,10 +360,9 @@ class AlurPersediaanTest extends TestCase
             );
         }
 
-        DB::insert(
-            'INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, idtransaksi, idbarang) VALUES (?, ?, ?, ?, ?)',
-            ['P', 5, 0, $lama['A'], $this->barang]
-        );
+        // Menyiapkan riwayat sebelum trigger: penerimaan aktif berkode P, pembatalan tanpa mutasi
+        DB::update("UPDATE kartu_stok SET jenis_transaksi = 'P' WHERE idtransaksi = ? AND idbarang = ? AND jenis_transaksi = 'M'", [$lama['A'], $this->barang]);
+        DB::delete("DELETE FROM kartu_stok WHERE idtransaksi = ? AND idbarang = ? AND jenis_transaksi = 'M'", [$lama['N'], $this->barang]);
 
         $this->get(route('penerimaan.show', $lama['A']))->assertOk()->assertSee('Aktif (lama)');
         $this->get(route('penerimaan.show', $lama['N']))->assertOk()->assertSee('Dibatalkan (lama)');
@@ -416,6 +417,8 @@ class AlurPersediaanTest extends TestCase
             'INSERT INTO detail_penerimaan (idpenerimaan, barang_idbarang, jumlah_terima, harga_satuan_terima, sub_total_terima) VALUES (?, ?, ?, ?, ?)',
             [$id, $this->barang, 1, 12000, 12000]
         );
+        // Meniru draf lama yang detailnya sudah tersimpan sebelum ada trigger
+        DB::delete("DELETE FROM kartu_stok WHERE idtransaksi = ? AND idbarang = ? AND jenis_transaksi = 'M'", [$id, $this->barang]);
 
         return $id;
     }

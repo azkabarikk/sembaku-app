@@ -52,10 +52,6 @@ class ReturTest extends TestCase
             [$this->penerimaan, $this->barang, 10, 10000, 100000]
         );
         $this->detail = (int) DB::getPdo()->lastInsertId();
-        DB::insert(
-            'INSERT INTO kartu_stok (jenis_transaksi, masuk, keluar, idtransaksi, idbarang) VALUES (?, ?, ?, ?, ?)',
-            ['M', 10, 0, $this->penerimaan, $this->barang]
-        );
     }
 
     protected function tearDown(): void
